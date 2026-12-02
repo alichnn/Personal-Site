@@ -4,9 +4,9 @@ date: 2026-12-01 4:40PM
 sample: false
 ---
 
-I really do feel profoundness and appreciation for my coach Jacky.
+I really do feel profoundness and appreciation for the existence of my coach Jacky.
 
-I didn’t know this before, the relationship between the athlete and the coach shouldn’t be taken lightly. This now explains why every powerlifter I know who has a coach seems to be under some sort of spell.
+I didn’t know this before: the relationship between the athlete and the coach shouldn’t be taken lightly. This now explains why every powerlifter I know who has a coach seems to be under some sort of spell.
 
 It almost feels parallel to a marriage. Like how Emma Watson once expressed in an interview, I don’t feel as though marriage and this concept of finding “the one” should be so normalized. 
 
