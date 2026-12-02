@@ -25,6 +25,8 @@ const scroller = ref<HTMLElement | null>(null)
 const closeBtn = ref<HTMLButtonElement | null>(null)
 const pinFly = ref<HTMLElement | null>(null)
 const sheet = ref(false)
+/** The note is enlarged to fill the whole page (the button in its top-left corner). */
+const full = ref(false)
 const announce = ref('')
 const pinEmber = ref(false)
 let busy = false
@@ -57,10 +59,12 @@ function folded(i: number) {
 }
 const FLAT = { translateX: 0, translateY: 0, scaleX: 1, scaleY: 1, rotate: 0 }
 
-async function open(i: number) {
+/** `enlarged`: open straight into the whole-page view (a note link, rather than a click on the board). */
+async function open(i: number, enlarged = false) {
   if (busy || notesUi.index >= 0 || !notes[i]) return
   busy = true
   const { pin, pinEl } = boardSpot(i)
+  full.value = enlarged
   notesUi.index = i
   ui.noteOpen = true
   state.backdrop = 1
@@ -136,7 +140,27 @@ async function close() {
   }
 }
 
+/** Enlarge the note to the whole page, or shrink it back: the paper grows (or shrinks) into place. */
+async function toggleFull() {
+  const el = paper.value
+  if (!el || busy) return
+  const before = el.getBoundingClientRect()
+  full.value = !full.value
+  await nextTick()
+  if (ui.reduced) return
+  const after = el.getBoundingClientRect()
+  animate(el, {
+    translateX: [before.left + before.width / 2 - (after.left + after.width / 2), 0],
+    translateY: [before.top + before.height / 2 - (after.top + after.height / 2), 0],
+    scaleX: [before.width / after.width, 1],
+    scaleY: [before.height / after.height, 1],
+    duration: 380,
+    ease: 'outQuart',
+  })
+}
+
 function finish(i: number) {
+  full.value = false
   notesUi.away = -1
   notesUi.index = -1
   ui.noteOpen = false
@@ -258,7 +282,8 @@ useFrame(() => {
   if (++settle < 8) return
   settle = 0
   notesUi.pending = -1
-  void open(i)
+  // someone followed a link to this note: it opens enlarged, to read
+  void open(i, true)
 })
 
 function onHash() {
@@ -268,6 +293,8 @@ function onHash() {
     return
   }
   if (i === notesUi.index) return
+  // a note link while another note is open: switch to it, enlarged
+  if (notesUi.index >= 0) full.value = true
   notesUi.pending = i
   if (notesUi.index < 0) flyToProgress(NOTES_REST, ui.reduced)
 }
@@ -291,7 +318,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="notesUi.index >= 0" ref="root" class="ns" :class="{ sheet }">
+  <div v-if="notesUi.index >= 0" ref="root" class="ns" :class="{ sheet, full }">
     <div class="ns-backdrop" aria-hidden="true" @click="close" />
     <span ref="pinFly" class="ns-pin" :class="{ ember: pinEmber }" aria-hidden="true" />
     <div ref="drag" class="ns-drag" @touchstart="touchStart" @touchmove="touchMove" @touchend="touchEnd" @touchcancel="touchEnd">
@@ -299,6 +326,10 @@ onBeforeUnmount(() => {
         <div ref="inner" class="ns-inner">
           <header class="ns-bar">
             <span v-if="sheet" class="ns-grip" aria-hidden="true" />
+            <button type="button" class="ns-icon" :aria-label="full ? 'Shrink note' : 'Enlarge note to the whole page'" :aria-pressed="full" @click="toggleFull">
+              <svg v-if="!full" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10.5h-6v-6M4.5 13.5h6v6M13.5 10.5 20 4M10.5 13.5 4 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
             <button ref="closeBtn" type="button" class="ns-icon ns-close" aria-label="Close note" @click="close">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
             </button>
@@ -408,7 +439,8 @@ onBeforeUnmount(() => {
 .ns-bar {
   position: relative;
   display: flex;
-  justify-content: flex-end;
+  /* enlarge on the left, close on the right */
+  justify-content: space-between;
   padding: 0.7rem 0.8rem 0;
   flex: none;
 }
@@ -608,6 +640,38 @@ onBeforeUnmount(() => {
   background: rgba(90, 64, 20, 0.35);
 }
 .ns.sheet .ns-foot {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* enlarged: the note fills the whole page; the text grows a little but keeps a comfortable line length */
+.ns.full {
+  place-items: stretch;
+  padding: 0;
+}
+.ns.full .ns-drag,
+.ns.sheet.full .ns-drag {
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+}
+.ns.full .ns-paper {
+  border-radius: 0;
+}
+.ns.full .ns-bar {
+  padding: max(0.9rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+}
+.ns.full .ns-body {
+  max-width: 40rem;
+}
+.ns.full .ns-title {
+  font-size: clamp(1.8rem, 4.2vw, 2.8rem);
+}
+.ns.full .ns-text {
+  font-size: clamp(1.1rem, 1.7vw, 1.28rem);
+}
+.ns.full .ns-foot {
+  justify-content: center;
+  gap: clamp(1rem, 12vw, 14rem);
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
