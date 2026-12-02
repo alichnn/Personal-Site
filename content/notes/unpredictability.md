@@ -34,4 +34,4 @@ As I’m writing this I realize the significance of my current efforts. It’s p
 Wed Dec 2 - Aside:
 Regarding *seemingly*
 
-Just because something seemingly good is lined up for you, is it *really* good for you in the long run, in the grand scheme of things? And vice versa: if something bad seems to be happening, is it *really* bad? In the grand scheme of things we are just speckles of dust, but as beings who are alive we (I) assign meaning to our lives to optimize our time. My dad told me about a Chinese proverb about a man with a horse; look into it.
+Just because something seemingly good is lined up for you, is it *really* good for you in the long run, in the grand scheme of things? And vice versa: if something bad seems to be happening, is it *really* bad? In the grand scheme of things we are just speckles of dust, but as beings who are alive we (I) assign meaning to our lives to optimize our time. My dad told me about a Chinese proverb about a man with a horse; feel free to look into it.
