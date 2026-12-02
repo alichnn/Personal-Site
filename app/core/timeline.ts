@@ -91,10 +91,10 @@ export const T = {
 export const LANTERN_REST = 0.862
 
 /**
- * Where a #notes/<slug> link lands: early in the campfire plateau, before the column starts to
- * slide, so the notes board is in view on every screen.
+ * Where a #notes/<slug> link lands: late in the campfire plateau, once the column has slid all the
+ * way up, so the notes board (at the bottom of the tableau) is in view on every screen.
  */
-export const NOTES_REST = 0.9395
+export const NOTES_REST = 0.969
 
 /**
  * The story's chapters, for the nav. `from` is where the chapter begins (for the highlight);

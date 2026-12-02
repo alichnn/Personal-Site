@@ -13,8 +13,8 @@ import { ui, useFrame } from '~/composables/useStory'
 import AlbumCard from './AlbumCard.vue'
 import NotesBoard from './NotesBoard.vue'
 
-// The campfire plateau: one tableau by the fire, top to bottom the About Me blurb, the notes board
-// on its easel, and the photo albums in front of the easel's legs. On laptops and desktops all
+// The campfire plateau: one tableau by the fire, top to bottom the About Me blurb, the photo albums,
+// and the notes board standing on its easel. On laptops and desktops all
 // three fit on screen together while the camera holds; where they don't (short windows, phones),
 // the column slides gently up through the plateau instead, and the floating About lettering
 // (scenes/words.ts) follows it. Every piece reads the same firelight (useFirelight).
@@ -129,7 +129,6 @@ function trapTab(e: KeyboardEvent) {
         <h2 class="ghost headline">About Me</h2>
         <p class="ghost">{{ about }}</p>
       </div>
-      <NotesBoard v-if="notes.length" @engage="browse.board = $event" />
       <div
         class="albums"
         @pointerenter="browse.albums = true"
@@ -149,6 +148,7 @@ function trapTab(e: KeyboardEvent) {
           @expand="open(i, $event)"
         />
       </div>
+      <NotesBoard v-if="notes.length" @engage="browse.board = $event" />
     </div>
     <div
       v-if="expanded !== null"
@@ -187,8 +187,8 @@ function trapTab(e: KeyboardEvent) {
   --note: clamp(104px, min(8.8vw, 14.5dvh), 126px);
   /* the polaroids are a touch bigger than the board's share, so their row runs a little past its right end */
   --card-w: calc(var(--slot-w) * 1.1);
-  /* the easel's legs reach down behind most of the polaroid row */
-  --easel-drop: calc(var(--slot-w) * 1.2);
+  /* the easel's legs reach a little way below the board */
+  --easel-drop: calc(var(--slot-w) * 0.5);
   display: flex;
   flex-direction: column;
   gap: clamp(0.9rem, 3.4dvh, 2.2rem);
@@ -214,7 +214,7 @@ function trapTab(e: KeyboardEvent) {
 }
 .albums {
   position: relative;
-  /* in front of the easel's legs */
+  /* above the board's easel */
   z-index: 2;
   display: flex;
   flex-wrap: nowrap;
@@ -249,7 +249,7 @@ function trapTab(e: KeyboardEvent) {
     --board-w: 100%;
     --note: 112px;
     --note-gap: 12px;
-    --easel-drop: calc(var(--card-w) * 1.05);
+    --easel-drop: calc(var(--card-w) * 0.4);
     width: 100%;
     margin: auto 0;
     gap: 1.6rem;
