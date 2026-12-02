@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
+    "marked": "^15.0.12",
     "sharp": "^0.35.5",
     "typescript": "~5.9",
     "vue-tsc": "^3.3.14"

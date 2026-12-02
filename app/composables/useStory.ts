@@ -20,6 +20,8 @@ export const ui = reactive({
   albumOpen: false,
   /** A project's case study is open (the nav steps aside). */
   projectOpen: false,
+  /** A note's reading sheet is open (the nav steps aside). */
+  noteOpen: false,
 })
 
 export function useFrame(cb: () => void) {

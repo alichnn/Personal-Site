@@ -33,8 +33,13 @@ const KNOTS: [number, number][] = [
   [0.842, 1384],
   // the lantern plateau: longer than any text hold, because people stop to explore
   [0.884, 1534],
-  // the lanterns rise, the pond burns into the campfire, About, Contact
-  [1, 1901],
+  // the lanterns rise and the pond burns into the campfire
+  [0.931, 1683],
+  // the campfire plateau (About Me, the notes board, the albums): the longest of all, because people
+  // stop to read and browse, and on short screens the column slides up through it
+  [0.9765, 1913],
+  // tilt up into the stars, Contact
+  [1, 1987],
 ]
 /** Total scroll length, in small-viewport heights. */
 export const SCROLL_SVH = KNOTS[KNOTS.length - 1]![1]
@@ -84,6 +89,12 @@ export const T = {
 
 /** Where the lantern plateau rests: every lantern lit and settled in its arc. */
 export const LANTERN_REST = 0.862
+
+/**
+ * Where a #notes/<slug> link lands: early in the campfire plateau, before the column starts to
+ * slide, so the notes board is in view on every screen.
+ */
+export const NOTES_REST = 0.9395
 
 /**
  * The story's chapters, for the nav. `from` is where the chapter begins (for the highlight);

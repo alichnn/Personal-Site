@@ -38,6 +38,7 @@ ui.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSe
     </div>
 
     <ProjectCard />
+    <NoteSheet />
     <LoaderOverlay />
     <StoryNav />
     <SoundToggle />

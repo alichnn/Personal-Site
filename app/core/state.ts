@@ -31,8 +31,12 @@ export const state = {
    * which one's case study is open, and when to flare or pulse one (state.time, -10 = never).
    */
   lanternUi: { hover: -1, open: -1, flareAt: -10, pulseAt: -10, pulseIndex: 0 },
-  /** 0..1 target for the blurred, darkened backdrop behind an open case study. */
+  /** 0..1 target for the blurred, darkened backdrop behind an open case study or note. */
   backdrop: 0,
+  /** 0..1, how far the backdrop has actually eased in (World sets it; the HTML by the fire follows it). */
+  backdropAmt: 0,
+  /** How far (CSS px) the campfire tableau's column has slid up within its plateau; the About lettering follows. */
+  aboutShift: 0,
   /** 0..1 flicker of the campfire light, shared with the DOM cards. */
   fireFlicker: 0,
   fireScreen: { x: 0, y: 0, visible: false },

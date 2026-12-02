@@ -2,8 +2,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { state } from '~/core/state'
 import { getScroll, scrollToProgress } from '~/core/scroll'
-import { LANTERN_REST, SECTIONS, sectionForPath } from '~/core/timeline'
+import { LANTERN_REST, NOTES_REST, SECTIONS, sectionForPath } from '~/core/timeline'
 import { projectFromHash, projectUi } from '~/composables/useProjects'
+import { notesUi } from '~/composables/useNotes'
+import { noteFromHash } from '~/data/notes'
 import { soundscape } from '~/core/audio'
 import { ui, useFrame } from '~/composables/useStory'
 
@@ -19,7 +21,9 @@ const hint = ref<HTMLElement | null>(null)
 const linked = sectionForPath(location.pathname)
 // a project link (alicechen.art/#rexolve) opens at the lantern plateau with that card open
 const linkedProject = projectFromHash()
-const asking = computed(() => ui.ready && !ui.entered && linked < 0 && linkedProject < 0)
+// a note link (alicechen.art/#notes/<slug>) opens at the campfire with that note's sheet open
+const linkedNote = noteFromHash()
+const asking = computed(() => ui.ready && !ui.entered && linked < 0 && linkedProject < 0 && linkedNote < 0)
 
 function enter() {
   if (ui.entered) return
@@ -40,6 +44,11 @@ watch(
       getScroll()?.start()
       scrollToProgress(LANTERN_REST, true)
       projectUi.pending = linkedProject
+    } else if (ready && linkedNote >= 0) {
+      ui.entered = true
+      getScroll()?.start()
+      scrollToProgress(NOTES_REST, true)
+      notesUi.pending = linkedNote
     } else if (ready && linked >= 0) {
       ui.entered = true
       getScroll()?.start()

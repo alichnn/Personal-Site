@@ -293,6 +293,60 @@ class Soundscape {
     s.start(t, Math.random() * 2.5, 0.32)
   }
 
+  /**
+   * A sticky note coming off the board: a soft paper rustle, a few quick crinkles of high noise
+   * over a gentle swish. Silent when sound is off.
+   */
+  rustle() {
+    const ctx = this.ctx
+    if (!this.enabled || !ctx || ctx.state !== 'running') return
+    const t = ctx.currentTime + 0.005
+    const s = ctx.createBufferSource()
+    s.buffer = this.white
+    const bp = ctx.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.Q.value = 0.7
+    bp.frequency.setValueAtTime(1400, t)
+    bp.frequency.exponentialRampToValueAtTime(3000, t + 0.3)
+    const g = this.env(t, 0.07, 0.06, 0.3)
+    s.connect(bp).connect(g).connect(this.master)
+    s.start(t, Math.random() * 2.5, 0.42)
+    for (let k = 0; k < 5; k++) {
+      const at = t + 0.02 + k * 0.045 + Math.random() * 0.03
+      const c = ctx.createBufferSource()
+      c.buffer = this.white
+      const hp = ctx.createBiquadFilter()
+      hp.type = 'highpass'
+      hp.frequency.value = 2600 + Math.random() * 2200
+      const gc = this.env(at, 0.035 + Math.random() * 0.03, 0.002, 0.025 + Math.random() * 0.02)
+      c.connect(hp).connect(gc).connect(this.master)
+      c.start(at, Math.random() * 2.5, 0.06)
+    }
+  }
+
+  /** A pushpin pressed back into cork: a tiny bright tick and a dull thud. Silent when sound is off. */
+  pin() {
+    const ctx = this.ctx
+    if (!this.enabled || !ctx || ctx.state !== 'running') return
+    const t = ctx.currentTime + 0.005
+    const s = ctx.createBufferSource()
+    s.buffer = this.white
+    const bp = ctx.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.Q.value = 3
+    bp.frequency.value = 3400
+    const g = this.env(t, 0.12, 0.001, 0.018)
+    s.connect(bp).connect(g).connect(this.master)
+    s.start(t, Math.random() * 2.5, 0.03)
+    const o = ctx.createOscillator()
+    o.frequency.setValueAtTime(240, t)
+    o.frequency.exponentialRampToValueAtTime(110, t + 0.04)
+    const g2 = this.env(t, 0.09, 0.001, 0.05)
+    o.connect(g2).connect(this.master)
+    o.start(t)
+    o.stop(t + 0.07)
+  }
+
   private env(t: number, peak: number, attack: number, decay: number) {
     const g = this.ctx!.createGain()
     g.gain.setValueAtTime(0, t)

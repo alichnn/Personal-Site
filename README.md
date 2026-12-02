@@ -26,6 +26,7 @@ Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`
 | All copy, work roles, signpost arrows, contact links | `app/data/content.ts` |
 | Photo albums (name, photos, alt text) | `app/data/albums.ts` |
 | Projects (one lantern each, and its case-study card) | `app/data/projects.ts` |
+| Notes (the sticky notes on the board by the campfire) | one Markdown file each in `content/notes/` (see `docs/writing-notes.md`) |
 | Hero photo | `assets-src/hero/alice.jpg` → `npm run images` (framed in toon wood in `app/scenes/hero.ts`) |
 | Album photos | `assets-src/albums/<album>/<slug>.jpg` → `npm run images`, then list in `albums.ts` |
 | Project images and clips | `assets-src/projects/<slug>/<name>.jpg` (or `.mov`) → `npm run images` (writes `public/project-images/`), then list in `projects.ts` |
@@ -43,6 +44,12 @@ Adding or removing a project is an edit in `projects.ts`: the lanterns are group
 previous/next order and the `#slug` deep links follow. `alicechen.art/#rexolve` opens the site
 at the lantern plateau with that card open; the address follows as people move between cards.
 Optional card fields (meta, context, results, links) are simply hidden when left out.
+
+The notes board reads `content/notes/*.md` at build time (`modules/notes.ts`): front matter is
+checked there (a missing title or bad date fails the build, naming the file), and the Markdown
+becomes HTML, so no parser ships to the browser. Drafts (`draft: true`) and samples
+(`sample: true`) only appear with `npm run dev`; the board is hidden on the live site until a real
+note exists. `alicechen.art/#notes/<slug>` opens the site at the campfire with that note open.
 
 ## Tuning
 
@@ -74,6 +81,12 @@ individual quality settings.
   Their light and wakes on the water are drawn by the pond's shader.
 - `app/components/LanternLayer.vue` and `ProjectCard.vue`: the lanterns' real `<button>`s and
   titles, and the case-study card (the blurred, dimmed world behind it is World's post-processing).
+- `app/components/AboutSection.vue`: the campfire tableau (About Me, the notes board, the albums),
+  composed to fit one laptop screen; where it can't, the column slides up through the plateau and
+  the About lettering follows (`state.aboutShift`). `app/composables/useFirelight.ts` gives every
+  piece the same firelight (`--fire-x`, `--fire-y`, `--fire-flicker`).
+- `app/components/NotesBoard.vue` and `NoteSheet.vue`: the cork board on its easel and its sticky
+  notes, and the reading sheet a note grows into (it reuses the case study's backdrop).
 - `app/scenes/words.ts`: all story text, floating in the world as crisp SDF text with an outline
   and soft halo (`app/core/flattext.ts`): the hero greeting and headlines
   in Redaction 50 Bold, everything else in Redaction 50 Regular (Italic for the role one-liners). Each line also exists as invisible "ghost" HTML in the same layout, for

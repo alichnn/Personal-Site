@@ -5,6 +5,7 @@ import { roles } from '~/data/content'
 import { ui } from '~/composables/useStory'
 import { sectionForPath } from '~/core/timeline'
 import { projectFromHash } from '~/composables/useProjects'
+import { noteFromHash } from '~/data/notes'
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const fade = ref<HTMLCanvasElement | null>(null)
@@ -28,7 +29,7 @@ function create() {
     reduced: ui.reduced,
     roleCount: roles.length,
     // a link to a later chapter (or straight to a project) needs its scenery before the loader lifts
-    eager: sectionForPath(location.pathname) > 0 || projectFromHash() >= 0,
+    eager: sectionForPath(location.pathname) > 0 || projectFromHash() >= 0 || noteFromHash() >= 0,
     onLoadProgress: (f) => (ui.loadProgress = f),
     onReady: () => (ui.ready = true),
     onTier: (t) => (ui.tier = t),

@@ -195,6 +195,15 @@ export class FlatText {
     this.halo.outlineOpacity = this.alpha * (this.haloOpacity + (0.9 - this.haloOpacity) * k)
   }
 
+  /**
+   * Firelight, 0..1: the letters warm toward the campfire's orange and brighten a touch as it
+   * flickers (the About lettering, which floats beside the fire).
+   */
+  set warmth(v: number) {
+    const k = Math.min(1, Math.max(0, v))
+    ;(this.text.color as Color).copy(this.baseColor).lerp(FIRE, k)
+  }
+
   dispose() {
     this.text.dispose()
     this.halo.dispose()
@@ -202,4 +211,5 @@ export class FlatText {
 }
 
 const WHITE = new Color('#ffffff')
+const FIRE = new Color('#ffcf94')
 const GLOW = new Color('#4f6fff')

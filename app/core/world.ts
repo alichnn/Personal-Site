@@ -440,6 +440,7 @@ export class World {
     // behind an open case study the world slows almost to a stop (and renders at half rate below)
     this.blurAmt = damp(this.blurAmt, state.backdrop, state.backdrop > this.blurAmt ? 7 : 9, dt)
     if (Math.abs(this.blurAmt - state.backdrop) < 0.002) this.blurAmt = state.backdrop
+    state.backdropAmt = this.blurAmt
     state.time += dt * (1 - 0.8 * this.blurAmt)
     G.uTime.value = state.time
 

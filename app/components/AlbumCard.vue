@@ -210,7 +210,7 @@ defineExpose({ root })
 
 <style scoped>
 .album {
-  --fire: 0;
+  /* the shared firelight (--fire-flicker, from the tableau's root) and which side faces the fire */
   --fire-angle: 90deg;
   --fire-dx: 0;
   --fire-dy: 0;
@@ -229,7 +229,7 @@ defineExpose({ root })
     inset 0 0 0 1px rgba(120, 90, 50, 0.12),
     0 1px 2px rgba(0, 0, 0, 0.35),
     0 10px 22px rgba(0, 0, 0, 0.4),
-    calc(var(--fire-dx) * 14px) calc(var(--fire-dy) * 14px) 30px rgba(255, 120, 40, calc(var(--fire) * 0.42));
+    calc(var(--fire-dx) * 14px) calc(var(--fire-dy) * 14px) 30px rgba(255, 120, 40, calc(var(--fire-flicker, 0) * 0.42));
   text-align: left;
   transform-origin: 50% 60%;
   outline-offset: 5px;
@@ -240,7 +240,7 @@ defineExpose({ root })
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(var(--fire-angle), transparent 50%, rgba(255, 140, 50, calc(var(--fire) * 0.32)) 100%);
+  background: linear-gradient(var(--fire-angle), transparent 50%, rgba(255, 140, 50, calc(var(--fire-flicker, 0) * 0.32)) 100%);
   pointer-events: none;
 }
 .album-window {

@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import { animate } from 'animejs'
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { T, damp } from '~/core/timeline'
+import { T, damp, smooth } from '~/core/timeline'
 import { state } from '~/core/state'
 import { getScroll } from '~/core/scroll'
 import { about } from '~/data/content'
 import { albums } from '~/data/albums'
+import { notes } from '~/data/notes'
+import { notesUi } from '~/composables/useNotes'
+import { lightFrom, publishFire } from '~/composables/useFirelight'
 import { ui, useFrame } from '~/composables/useStory'
 import AlbumCard from './AlbumCard.vue'
+import NotesBoard from './NotesBoard.vue'
+
+// The campfire plateau: one tableau by the fire, top to bottom the About Me blurb, the notes board
+// on its easel, and the photo albums in front of the easel's legs. On laptops and desktops all
+// three fit on screen together while the camera holds; where they don't (short windows, phones),
+// the column slides gently up through the plateau instead, and the floating About lettering
+// (scenes/words.ts) follows it. Every piece reads the same firelight (useFirelight).
 
 const TILTS = [-2, 1, -1, 1.5]
 const compact = ref(false)
@@ -17,42 +27,65 @@ const expanded = ref<number | null>(null)
 const modal = ref<HTMLElement | null>(null)
 const closeBtn = ref<HTMLButtonElement | null>(null)
 /** Browsing state (no reactivity needed: read each frame). */
-const browse = { hovering: false, focused: false }
+const browse = { albums: false, albumFocus: false, board: false }
 let opener: HTMLElement | null = null
+/** How far the column overflows the screen (CSS px), measured on resize, not every frame. */
+let overflow = 0
 
 let mq: MediaQueryList | null = null
 const onMq = () => (compact.value = !!mq?.matches)
+
+function measure() {
+  const el = inner.value
+  const block = el?.parentElement
+  if (!el || !block) return
+  const cs = getComputedStyle(block)
+  const room = block.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+  overflow = Math.max(0, el.offsetHeight - room)
+}
+let ro: ResizeObserver | null = null
+
 onMounted(() => {
   mq = matchMedia('(max-width: 640px)')
   onMq()
   mq.addEventListener('change', onMq)
+  ro = new ResizeObserver(measure)
+  if (inner.value) ro.observe(inner.value)
+  addEventListener('resize', measure)
+  measure()
 })
-onBeforeUnmount(() => mq?.removeEventListener('change', onMq))
+onBeforeUnmount(() => {
+  mq?.removeEventListener('change', onMq)
+  ro?.disconnect()
+  removeEventListener('resize', measure)
+})
 
 useFrame(() => {
   if (!ui.albumsNear && state.p > 0.76) ui.albumsNear = true
-  const inRange = state.p > T.about[0] && state.p < T.about[3]
-  // hold the camera still while someone is browsing
-  const browsing = inRange && (browse.hovering || browse.focused || expanded.value !== null)
+  const [, b, c, d] = T.about
+  const inRange = state.p > T.about[0] && state.p < d
+  // hold the camera still while someone is reading or browsing
+  const browsing = inRange && (browse.albums || browse.albumFocus || browse.board || expanded.value !== null || notesUi.index >= 0)
   state.holdCamera = damp(state.holdCamera, browsing ? 1 : 0, 4, state.dt)
-  if (!inRange || !inner.value) return
+  const el = inner.value
+  if (!inRange || !el) return
 
-  // the cards catch the campfire: glow on the edge that faces the fire, flickering with it
-  const fire = state.fireFlicker
-  inner.value.style.setProperty('--fire', fire.toFixed(3))
-  const els = [...cards.value.map((c) => c?.root), expanded.value !== null ? modal.value?.querySelector<HTMLElement>('.album') : null]
-  for (const el of els) {
-    if (!el) continue
-    const r = el.getBoundingClientRect()
-    const fx = state.fireScreen.visible ? state.fireScreen.x : innerWidth * 0.75
-    const fy = state.fireScreen.visible ? state.fireScreen.y : innerHeight * 0.6
-    const dx = fx - (r.left + r.width / 2), dy = fy - (r.top + r.height / 2)
-    const len = Math.hypot(dx, dy) || 1
-    el.style.setProperty('--fire', fire.toFixed(3))
-    el.style.setProperty('--fire-angle', `${((Math.atan2(dx, -dy) * 180) / Math.PI).toFixed(1)}deg`)
-    el.style.setProperty('--fire-dx', (dx / len).toFixed(3))
-    el.style.setProperty('--fire-dy', (dy / len).toFixed(3))
-  }
+  // the column slides up through the middle of the plateau when it's taller than the screen
+  const w = c - b
+  const shift = overflow * smooth(state.p, b + w * 0.12, c - w * 0.12)
+  state.aboutShift = shift
+  el.style.translate = shift ? `0 ${(-shift).toFixed(1)}px` : ''
+
+  // behind an open note the tableau dims and blurs along with the world (the case study's backdrop)
+  const k = state.backdropAmt
+  el.style.filter = k > 0.002 ? `blur(${(k * 6).toFixed(2)}px) saturate(${(1 - 0.25 * k).toFixed(3)}) brightness(${(1 - 0.5 * k).toFixed(3)})` : ''
+
+  // one firelight for the whole tableau (and the enlarged album, which sits outside the column)
+  const block = el.parentElement
+  if (block) publishFire(block)
+  const lit = [...cards.value.map((card) => card?.root), expanded.value !== null ? modal.value?.querySelector<HTMLElement>('.album') : null].filter((x): x is HTMLElement => !!x)
+  const rects = lit.map((x) => x.getBoundingClientRect())
+  lit.forEach((x, i) => lightFrom(x, rects[i]))
 })
 
 async function open(i: number, from: HTMLElement) {
@@ -90,18 +123,19 @@ function trapTab(e: KeyboardEvent) {
 
 <template>
   <TextBlock :range="T.about" label="About Me" class="about">
-    <div ref="inner" class="about-inner">
+    <div ref="inner" class="about-inner" :style="{ '--album-n': albums.length }">
       <!-- the lettering floats in the firelight here (scenes/words.ts) -->
       <div class="about-copy">
         <h2 class="ghost headline">About Me</h2>
         <p class="ghost">{{ about }}</p>
       </div>
+      <NotesBoard v-if="notes.length" @engage="browse.board = $event" />
       <div
         class="albums"
-        @pointerenter="browse.hovering = true"
-        @pointerleave="browse.hovering = false"
-        @focusin="browse.focused = true"
-        @focusout="browse.focused = false"
+        @pointerenter="browse.albums = true"
+        @pointerleave="browse.albums = false"
+        @focusin="browse.albumFocus = true"
+        @focusout="browse.albumFocus = false"
       >
         <h3 class="sr-only">Hobbies</h3>
         <AlbumCard
@@ -139,15 +173,29 @@ function trapTab(e: KeyboardEvent) {
 <style scoped>
 .about {
   align-items: flex-start;
-  justify-content: center;
+  justify-content: flex-start;
+  /* a slim margin above About Me and below the polaroids, so the whole tableau fits */
+  padding-top: clamp(20px, 6.5dvh, 76px);
+  padding-bottom: clamp(16px, 4dvh, 44px);
 }
 .about-inner {
-  --fire: 0;
+  /* sizes: the board spans four polaroid slots and their gaps; the polaroids themselves are 10% larger */
+  --slot-w: clamp(112px, min(11vw, 22.5dvh), 176px);
+  --album-gap: clamp(1.1rem, 2.8vw, 2.6rem);
+  /* the board: about 85% as wide as four polaroid slots, left-aligned with them, with slightly smaller notes */
+  --board-w: calc((var(--album-n) * var(--slot-w) + (var(--album-n) - 1) * var(--album-gap)) * 0.85);
+  --note: clamp(104px, min(8.8vw, 14.5dvh), 126px);
+  /* the polaroids are a touch bigger than the board's share, so their row runs a little past its right end */
+  --card-w: calc(var(--slot-w) * 1.1);
+  /* the easel's legs reach down behind most of the polaroid row */
+  --easel-drop: calc(var(--slot-w) * 1.2);
   display: flex;
   flex-direction: column;
-  gap: clamp(2rem, 6.5vh, 3.6rem);
+  gap: clamp(0.9rem, 3.4dvh, 2.2rem);
   width: min(1000px, 70vw);
-  margin-left: 2vw;
+  /* centred in the room that's left; once the column is taller than the screen, it starts at the top */
+  margin: auto 0 auto 2vw;
+  will-change: translate;
 }
 .about-copy {
   align-self: flex-start;
@@ -165,11 +213,12 @@ function trapTab(e: KeyboardEvent) {
   line-height: 1.35;
 }
 .albums {
-  /* four polaroids in a row, sized so the last one stops short of the campfire */
-  --card-w: clamp(132px, min(13vw, 27vh), 208px);
+  position: relative;
+  /* in front of the easel's legs */
+  z-index: 2;
   display: flex;
   flex-wrap: nowrap;
-  gap: clamp(1.1rem, 2.8vw, 2.6rem);
+  gap: var(--album-gap);
   align-items: flex-start;
 }
 .album-modal {
@@ -190,12 +239,20 @@ function trapTab(e: KeyboardEvent) {
 
 @media (max-width: 640px) {
   .about {
-    justify-content: space-between;
-    padding-top: max(10vh, 56px);
-    padding-bottom: max(9vh, 72px);
+    padding-top: max(9vh, 56px);
+    padding-bottom: max(6vh, 40px);
   }
   .about-inner {
-    display: contents;
+    /* phones: the same stack, a full-width column that scrolls gently through the plateau */
+    --card-w: min(calc((100vw - 56px - 1rem) / 2), 21vh);
+    --album-gap: 1rem;
+    --board-w: 100%;
+    --note: 112px;
+    --note-gap: 12px;
+    --easel-drop: calc(var(--card-w) * 1.05);
+    width: 100%;
+    margin: auto 0;
+    gap: 1.6rem;
   }
   .about-copy {
     align-self: stretch;
@@ -203,7 +260,6 @@ function trapTab(e: KeyboardEvent) {
   }
   .albums {
     /* phones: a 2 × 2 stack, so each polaroid stays big enough to see */
-    --card-w: min(calc((100vw - 56px - 1rem) / 2), 21vh);
     flex-wrap: wrap;
     justify-content: center;
     gap: 1rem;
