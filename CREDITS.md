@@ -19,6 +19,11 @@ All photos are © Alice Chen.
 [Redaction](https://www.redaction.us) (Redaction 50, used for all text: Bold, Regular and Italic),
 © 2019 MCKL Inc., SIL Open Font License 1.1 (`public/fonts/OFL.txt`), via Fontsource.
 
+[Caveat Brush](https://fonts.google.com/specimen/Caveat+Brush) (the tape label ("thoughts from notes app") on the
+notes board), © 2015 Google Inc., SIL Open Font License 1.1 (`public/fonts/OFL-caveat-brush.txt`).
+Subset to lowercase a–z and space; to use other characters, re-subset the original
+(github.com/google/fonts, `ofl/caveatbrush`) with fonttools' `pyftsubset`.
+
 ## Libraries
 - [Nuxt](https://nuxt.com) / [Vue](https://vuejs.org): MIT
 - [three.js](https://threejs.org): MIT

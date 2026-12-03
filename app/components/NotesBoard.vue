@@ -57,9 +57,10 @@ function torn(seed: number, w: number, h: number) {
   return { d: `M 0 0 L ${w} 0 L ${tear} Z`, edge: `M ${tear}` }
 }
 
+// the two in view step down and to the right beneath the tape label; the third hides behind the notes
 const SCRAPS = [
-  { seed: 3, w: 80, h: 28, left: '56%', top: '5%', rotate: -3, paper: '#bda75c' },
-  { seed: 11, w: 66, h: 24, left: '79%', top: '56%', rotate: 4, paper: '#b4a98f' },
+  { seed: 3, w: 80, h: 28, left: '63%', top: '33%', rotate: -3, paper: '#bda75c' },
+  { seed: 11, w: 66, h: 24, left: '79%', top: '63%', rotate: 4, paper: '#b4a98f' },
   { seed: 7, w: 72, h: 22, left: '31%', top: '72%', rotate: 2, paper: '#c0aa62' },
 ].map((sc) => ({ ...sc, ...torn(sc.seed, sc.w, sc.h) }))
 
@@ -283,6 +284,8 @@ onBeforeUnmount(() => {
       <div class="cork" :class="{ 'more-left': more.left, 'more-right': more.right }">
         <!-- a board that's been used for a while: sun-faded patches and torn-off corners of earlier notes -->
         <span class="cork-wear" aria-hidden="true" />
+        <!-- a strip of masking tape stuck on the cork, labelled in marker -->
+        <span class="tape" aria-hidden="true">thoughts from notes app</span>
         <svg
           v-for="sc in SCRAPS"
           :key="sc.seed"
@@ -367,7 +370,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .board-wrap {
   /* the frame's rail width, shared with the easel's legs */
-  --rail: clamp(12px, 1.8dvh, 16px);
+  --rail: clamp(11px, 1.6dvh, 15px);
   position: relative;
   z-index: 1;
   width: var(--board-w, 100%);
@@ -414,6 +417,8 @@ onBeforeUnmount(() => {
   z-index: 6;
 }
 .cork {
+  /* the strip of cork above the notes that the tape label sits in, so notes never slide under it */
+  --tape-room: clamp(19px, 2.7dvh, 24px);
   position: relative;
   /* cork: chunky granules in a few light, warm tones, with fine flecks between them */
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E %3Cfilter id='f' color-interpolation-filters='sRGB'%3E %3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' seed='2' stitchTiles='stitch'/%3E %3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.11 0 0 0 0 0.05 0 0 0 1.7 -0.95'/%3E %3C/filter%3E %3Crect width='120' height='120' filter='url(%23f)'/%3E %3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E %3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E %3CfeTurbulence type='fractalNoise' baseFrequency='0.13' numOctaves='3' seed='7' stitchTiles='stitch'/%3E %3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E %3CfeComponentTransfer%3E %3CfeFuncR type='discrete' tableValues='0.44 0.48 0.52 0.56 0.6 0.63'/%3E %3CfeFuncG type='discrete' tableValues='0.3 0.33 0.36 0.39 0.42 0.44'/%3E %3CfeFuncB type='discrete' tableValues='0.18 0.2 0.22 0.24 0.26 0.28'/%3E %3C/feComponentTransfer%3E %3C/filter%3E %3Crect width='180' height='180' filter='url(%23g)'/%3E %3C/svg%3E");
@@ -432,6 +437,30 @@ onBeforeUnmount(() => {
     radial-gradient(ellipse 30% 55% at 24% 40%, rgba(220, 180, 130, 0.1), transparent 70%),
     radial-gradient(ellipse 26% 60% at 74% 62%, rgba(220, 180, 130, 0.08), transparent 70%),
     radial-gradient(ellipse 18% 40% at 92% 30%, rgba(60, 30, 8, 0.14), transparent 70%);
+}
+/* tan masking tape, torn off the roll at both ends, with a label written on it in marker */
+.tape {
+  position: absolute;
+  z-index: 2;
+  top: clamp(3px, 0.6dvh, 6px);
+  right: clamp(10px, 2.2%, 18px);
+  padding: 0.14em 0.85em 0.1em;
+  rotate: -3deg;
+  font-family: 'Caveat Brush', var(--font-display);
+  font-size: clamp(0.95rem, 1.1vw, 1.1rem);
+  line-height: 1.15;
+  white-space: nowrap;
+  color: #1c1814;
+  /* the marker bleeds very slightly into the tape */
+  text-shadow: 0 0 0.6px rgba(28, 24, 20, 0.7);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cfilter id='t' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6 0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.14 0 0 0 0.7 -0.2'/%3E%3C/filter%3E%3Crect width='120' height='40' filter='url(%23t)' opacity='0.35'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(255, 240, 205, 0.12), transparent 45%, rgba(60, 40, 15, 0.12)),
+    #b49c72;
+  /* torn, ragged ends */
+  clip-path: polygon(3% 0, 97% 0, 100% 14%, 96.5% 30%, 99.5% 47%, 96% 63%, 99% 80%, 96.5% 100%, 3.5% 100%, 0 86%, 3% 70%, 0.5% 52%, 3.5% 36%, 0 20%);
+  pointer-events: none;
+  user-select: none;
 }
 .scrap {
   position: absolute;
@@ -584,8 +613,8 @@ onBeforeUnmount(() => {
   gap: var(--note-gap, clamp(14px, 1.7vw, 24px));
   width: max-content;
   margin: 0;
-  /* room for the pins above and the lifted, fluttering edges below */
-  padding: calc(var(--pad) + 4px) var(--pad) calc(var(--pad) + 2px);
+  /* room for the tape label and the pins above, and the lifted, fluttering edges below */
+  padding: calc(var(--pad) + 4px + var(--tape-room)) var(--pad) calc(var(--pad) * 0.5 + 3px);
   list-style: none;
 }
 .note-slot {

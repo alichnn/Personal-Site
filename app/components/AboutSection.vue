@@ -200,6 +200,8 @@ function trapTab(e: KeyboardEvent) {
 .about-copy {
   align-self: flex-start;
   max-width: 34rem;
+  /* a little more air between the blurb and the polaroids than between the other pieces */
+  margin-bottom: clamp(0.4rem, 1.8dvh, 1rem);
   text-align: left;
 }
 .about-copy h2 {

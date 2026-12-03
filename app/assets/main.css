@@ -1,5 +1,6 @@
-/* Redaction 50 (OFL), the textured cut, is the site's only typeface: Bold for the hero, headlines and
-   accents, Regular for everything else. */
+/* Redaction 50 (OFL), the textured cut, is the site's typeface: Bold for the hero, headlines and
+   accents, Regular for everything else. The one exception is the marker handwriting on the notes
+   board's tape label (Caveat Brush, below). */
 @font-face {
   font-family: 'Redaction 50';
   font-weight: 700;
@@ -18,6 +19,14 @@
   font-style: italic;
   font-display: swap;
   src: url('/fonts/redaction-50-400-italic.woff2') format('woff2');
+}
+
+/* Caveat Brush (OFL), lowercase letters and space only (the tape label on the notes board). */
+@font-face {
+  font-family: 'Caveat Brush';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/caveat-brush-400.woff2') format('woff2');
 }
 
 :root {

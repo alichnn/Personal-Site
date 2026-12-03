@@ -661,7 +661,8 @@ onBeforeUnmount(() => {
   padding: max(0.9rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
 }
 .ns.full .ns-body {
-  max-width: 40rem;
+  /* the empty space either side of a 40rem column, 25% narrower: the text runs wider */
+  max-width: calc(40rem + (100vw - 40rem) * 0.25);
 }
 .ns.full .ns-title {
   font-size: clamp(1.8rem, 4.2vw, 2.8rem);
